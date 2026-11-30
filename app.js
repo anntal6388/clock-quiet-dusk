@@ -79,7 +79,8 @@ function playTick() {
   oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(1200, now);
   oscillator.frequency.exponentialRampToValueAtTime(650, now + 0.025);
-  gain.gain.setValueAtTime(Math.max(0.0001, Number(volumeInput.value) / 100 * 0.12), now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(Math.sqrt(Number(volumeInput.value) / 100) * 0.35, now + 0.003);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
   oscillator.connect(gain); gain.connect(audioContext.destination);
   oscillator.start(now); oscillator.stop(now + 0.04);
@@ -144,3 +145,4 @@ if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) 
   });
   document.addEventListener('fullscreenchange', syncFullscreen);
 }
+
