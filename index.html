@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e9e5">
+  <meta name="description" content="A quiet place to keep an eye on the time.">
+  <title>Good Time, a little clock for your day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="selector-wrap"><div class="select-box"><select id="clock-select" aria-label="Choose a clock"><option value="standard">Quiet Sweep</option><option value="its-time">It’s Time</option></select><span class="chevron" aria-hidden="true"></span></div></div>
+    </header>
+    <main>
+      <div class="intro"><h1 id="clock-title">Quiet Sweep</h1></div>
+      <div class="clock-stage"><div class="clock" id="clock" role="img" aria-label="Analog clock showing the current local time"><svg viewBox="0 0 500 500" aria-hidden="true"><defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="#979b93" stroke-width="0.75" opacity=".48"/></pattern><clipPath id="grid-clip"><circle cx="250" cy="250" r="178"/></clipPath></defs><circle class="face" cx="250" cy="250" r="238"/><circle class="inner-rim" cx="250" cy="250" r="225"/><circle class="grid" cx="250" cy="250" r="178" fill="url(#grid)" clip-path="url(#grid-clip)"/><g id="markers"></g><g class="hands"><line id="hour-hand" x1="250" y1="265" x2="250" y2="150"/><line id="minute-hand" x1="250" y1="269" x2="250" y2="88"/><line id="second-hand" x1="250" y1="290" x2="250" y2="70"/><circle class="pin" cx="250" cy="250" r="9"/></g></svg></div></div>
+      <div class="time-info"><p id="digital-time">--:--</p><p id="date">&nbsp;</p></div>
+      <div class="controls" aria-label="Clock settings">
+        <div class="theme-control" role="group" aria-label="Color theme"><button type="button" data-theme="light" aria-pressed="true">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button></div>
+        <span class="control-divider" aria-hidden="true"></span>
+        <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="sound-label">Ticking off</span></button>
+        <div class="volume-control"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="50" aria-label="Ticking volume"><output id="volume-value" for="volume">50%</output></div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
