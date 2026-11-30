@@ -14,7 +14,7 @@
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="selector-wrap"><div class="select-box"><select id="clock-select" aria-label="Choose a clock"><option value="standard">Quiet Sweep</option><option value="its-time">It’s Time</option></select><span class="chevron" aria-hidden="true"></span></div></div>
+      <button type="button" id="fullscreen-toggle" class="fullscreen-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full screen</span></button><div class="selector-wrap"><div class="select-box"><select id="clock-select" aria-label="Choose a clock"><option value="standard">Quiet Sweep</option><option value="its-time">It’s Time</option></select><span class="chevron" aria-hidden="true"></span></div></div>
     </header>
     <main>
       <div class="intro"><h1 id="clock-title">Quiet Sweep</h1></div>
@@ -31,6 +31,7 @@
   <script src="app.js"></script>
 </body>
 </html>
+
 
 
 
