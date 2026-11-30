@@ -124,3 +124,23 @@ advanceClock();
 
 
 
+
+const fullscreenButton = document.querySelector('#fullscreen-toggle');
+function syncFullscreen() {
+  const active = Boolean(document.fullscreenElement);
+  fullscreenButton.setAttribute('aria-pressed', String(active));
+  fullscreenButton.querySelector('span').textContent = active ? 'Exit full screen' : 'Full screen';
+}
+if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) {
+  fullscreenButton.hidden = true;
+} else {
+  fullscreenButton.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      fullscreenButton.querySelector('span').textContent = 'Full screen unavailable';
+    }
+  });
+  document.addEventListener('fullscreenchange', syncFullscreen);
+}
