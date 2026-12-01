@@ -8,7 +8,7 @@ function drawClock(type) {
   const playful = type === 'its-time';
   clock.classList.toggle('its-time', playful);
   title.textContent = playful ? 'It’s Time' : 'Quiet Sweep';
-  document.title = `${title.textContent} | Good Time`;
+  document.title = `${title.textContent} | Quiet Dusk Clock`;
   markers.replaceChildren();
   if (playful) {
     // Each marker stays upright, with its lower end pointing toward the rim.
@@ -190,6 +190,7 @@ if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) 
   });
   document.addEventListener('fullscreenchange', syncFullscreen);
 }
+
 
 
 
