@@ -9,9 +9,10 @@ for (let i = 0; i < 22; i++) {
   tree.className = 'falling-tree';
   tree.textContent = '🎄';
   tree.style.setProperty('--x', `${(i * 37 + 5) % 100}%`);
+  tree.style.setProperty('--still-y', `${(i * 43 + 9) % 95}%`);
   tree.style.setProperty('--duration', `${15 + (i * 7) % 15}s`);
   tree.style.setProperty('--delay', `${-((i * 11) % 28)}s`);
-  tree.style.setProperty('--size', `${11 + (i * 5) % 12}px`);
+  tree.style.setProperty('--size', `${16 + (i * 5) % 13}px`);
   tree.style.setProperty('--drift', `${(i % 2 ? 1 : -1) * (18 + (i * 13) % 35)}px`);
   snowfall.append(tree);
 }
