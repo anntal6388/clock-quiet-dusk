@@ -6,11 +6,21 @@ const title = document.querySelector('#clock-title');
 function svgElement(name, attrs) { const element = document.createElementNS(ns, name); for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value); return element; }
 function drawClock(type) {
   const playful = type === 'its-time';
+  const santa = type === 'santa';
+  document.documentElement.dataset.clock = type;
+  clock.classList.toggle('santa-clock', santa);
   clock.classList.toggle('its-time', playful);
-  title.textContent = playful ? 'It’s Time' : 'Quiet Sweep';
+  title.textContent = santa ? 'Santa Clock' : playful ? 'It’s Time' : 'Quiet Sweep';
   document.title = `${title.textContent} | Quiet Dusk Clock`;
   markers.replaceChildren();
-  if (playful) {
+  if (santa) {
+    const numerals = [['XII', 250, 92], ['III', 405, 250], ['VI', 250, 414], ['IX', 95, 250]];
+    for (const [label, x, y] of numerals) {
+      const text = svgElement('text', { x, y, class: 'santa-numeral' });
+      text.textContent = label;
+      markers.append(text);
+    }
+  } else if (playful) {
     // Each marker stays upright, with its lower end pointing toward the rim.
     const paths = [
       'M250 58 L250 120',
@@ -42,7 +52,7 @@ function tick() {
   document.querySelector('#date').textContent = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(now);
   clock.setAttribute('aria-label', `${title.textContent} analog clock. Local time: ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(now)}`);
 }
-function setClock(type, updateUrl=false) { if (!['standard','its-time'].includes(type)) type='standard'; select.value=type; drawClock(type); tick(); if(updateUrl){const url=new URL(location.href);url.searchParams.set('clock',type);history.pushState({type},'',url);} }
+function setClock(type, updateUrl=false) { if (!['standard','its-time','santa'].includes(type)) type='standard'; select.value=type; drawClock(type); tick(); if(updateUrl){const url=new URL(location.href);url.searchParams.set('clock',type);history.pushState({type},'',url);} }
 select.addEventListener('change',()=>setClock(select.value,true));
 window.addEventListener('popstate',()=>setClock(new URLSearchParams(location.search).get('clock')));
 setClock(new URLSearchParams(location.search).get('clock'));
