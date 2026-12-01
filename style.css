@@ -56,7 +56,7 @@ html[data-clock="santa"] .topbar{border-color:rgba(255,255,255,.4)}
 html[data-clock="santa"] .clock{filter:none}
 html[data-clock="santa"] .clock-stage{width:min(52vh,470px,82vw)}
 .santa-clock .face,.santa-clock .inner-rim,.santa-clock .grid{display:none}
-.santa-numeral{fill:rgba(255,255,255,.67);stroke:rgba(255,255,255,.86);stroke-width:1.2;paint-order:stroke fill;filter:drop-shadow(0 3px 4px rgba(73,49,52,.45));font-family:Georgia,serif;font-weight:700;font-size:95px;text-anchor:middle;dominant-baseline:central;letter-spacing:-.08em}
+.santa-numeral{fill:rgba(255,255,255,.67);stroke:rgba(255,255,255,.86);stroke-width:1.2;paint-order:stroke fill;filter:drop-shadow(0 3px 4px rgba(73,49,52,.45));font-family:Georgia,serif;font-weight:700;font-size:135px;text-anchor:middle;dominant-baseline:central;letter-spacing:-.08em}
 .santa-clock #hour-hand,.santa-clock #minute-hand{stroke:#342e30;stroke-width:11;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(255,255,255,.75))}
 .santa-clock #minute-hand{stroke-width:7}.santa-clock #second-hand{stroke:#e82931;stroke-width:3;filter:drop-shadow(0 1px 1px #fff)}.santa-clock .pin{fill:#fff2df;stroke:#45383b;stroke-width:2}
 html[data-clock="santa"] .intro,html[data-clock="santa"] .time-info{color:#332a2d;text-shadow:0 1px 5px rgba(255,255,255,.95)}
@@ -77,3 +77,4 @@ html[data-clock="santa"] .palette{display:none}
 /* Trees fall beneath a soft frosted veil on Santa Clock. */
 .falling-tree{display:block;top:-40px;opacity:.7;filter:saturate(.8) blur(2px);animation:tree-fall var(--duration) linear var(--delay) infinite}
 .tree-snowfall::after{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(255,249,249,.13);backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+
