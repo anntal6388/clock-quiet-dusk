@@ -56,9 +56,11 @@ const volumeValue = document.querySelector('#volume-value');
 const themeButtons = document.querySelectorAll('[data-theme]');
 const swatches = document.querySelectorAll('[data-background]');
 const soundChoice = document.querySelector('#tick-sound');
-const backgrounds = { white: ['#ffffff', '#1d211f'], mist: ['#f8fafa', '#283134'], blue: ['#e9f3ff', '#26384b'], yellow: ['#fffacd', '#3c3824'], charcoal: ['#2a3439', '#2a3439'] };
+const backgrounds = { white: ['#ffffff', '#1d211f'], mist: ['#f8fafa', '#283134'], blue: ['#e9f3ff', '#26384b'], yellow: ['#fffacd', '#3c3824'], charcoal: ['#2a3439', '#141a1d'] };
 let selectedBackground = 'white';
 let audioContext;
+let loopSource;
+let masterGain;
 let soundEnabled = false;
 let lastClockSecond = Math.floor(Date.now() / 1000);
 function readPreference(key) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -85,31 +87,51 @@ if (Object.hasOwn(backgrounds, savedBackground)) selectedBackground = savedBackg
 themeButtons.forEach(button => button.addEventListener('click', () => setTheme(button.dataset.theme)));
 const savedSound = readPreference('good-time-sound');
 if (['classic', 'mechanical', 'spring'].includes(savedSound)) soundChoice.value = savedSound;
-soundChoice.addEventListener('change', () => savePreference('good-time-sound', soundChoice.value));
+soundChoice.addEventListener('change', () => { savePreference('good-time-sound', soundChoice.value); if (soundEnabled) startTickLoop(); });
 setTheme(readPreference('good-time-theme') === 'dark' ? 'dark' : 'light');
 const savedVolume = readPreference('good-time-volume');
 if (savedVolume !== null && Number.isFinite(Number(savedVolume))) volumeInput.value = savedVolume;
-function updateVolume() { volumeValue.value = `${volumeInput.value}%`; volumeValue.textContent = `${volumeInput.value}%`; savePreference('good-time-volume', volumeInput.value); }
+function updateVolume() { volumeValue.value = `${volumeInput.value}%`; volumeValue.textContent = `${volumeInput.value}%`; savePreference('good-time-volume', volumeInput.value); if (masterGain && audioContext) masterGain.gain.setTargetAtTime(volumeLevel(), audioContext.currentTime, 0.01); }
 volumeInput.addEventListener('input', updateVolume);
 updateVolume();
-function playTick() {
-  if (!audioContext || audioContext.state !== 'running' || Number(volumeInput.value) === 0) return;
-  const now = audioContext.currentTime;
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const sound = soundChoice.value;
-  oscillator.type = sound === 'mechanical' ? 'square' : sound === 'spring' ? 'sine' : 'triangle';
-  oscillator.frequency.setValueAtTime(sound === 'mechanical' ? 650 : sound === 'spring' ? 1600 : 1200, now);
-  oscillator.frequency.exponentialRampToValueAtTime(sound === 'mechanical' ? 320 : sound === 'spring' ? 800 : 650, now + 0.025);
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(Math.sqrt(Number(volumeInput.value) / 100) * (sound === 'mechanical' ? 0.19 : 0.35), now + 0.003);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
-  oscillator.connect(gain); gain.connect(audioContext.destination);
-  oscillator.start(now); oscillator.stop(now + 0.04);
+function volumeLevel() {
+  return Math.sqrt(Number(volumeInput.value) / 100) * (soundChoice.value === 'mechanical' ? 0.19 : 0.35);
+}
+function stopTickLoop() {
+  if (loopSource) { loopSource.stop(); loopSource.disconnect(); loopSource = null; }
+}
+function startTickLoop() {
+  stopTickLoop();
+  const rate = audioContext.sampleRate;
+  const buffer = audioContext.createBuffer(1, rate, rate);
+  const samples = buffer.getChannelData(0);
+  const kind = soundChoice.value;
+  let phase = 0;
+  for (let i = 0; i < Math.floor(rate * 0.04); i++) {
+    const t = i / rate;
+    const start = kind === 'mechanical' ? 650 : kind === 'spring' ? 1600 : 1200;
+    const end = kind === 'mechanical' ? 320 : kind === 'spring' ? 800 : 650;
+    const frequency = start * Math.pow(end / start, Math.min(t / 0.025, 1));
+    phase += frequency / rate;
+    const cycle = phase % 1;
+    const wave = kind === 'mechanical' ? (cycle < 0.5 ? 1 : -1) : kind === 'spring' ? Math.sin(2 * Math.PI * cycle) : 2 * Math.abs(2 * cycle - 1) - 1;
+    const attack = Math.min(t / 0.003, 1);
+    const decay = Math.exp(-Math.max(0, t - 0.003) / 0.004);
+    samples[i] = wave * attack * decay;
+  }
+  if (!masterGain) { masterGain = audioContext.createGain(); masterGain.connect(audioContext.destination); }
+  masterGain.gain.setValueAtTime(volumeLevel(), audioContext.currentTime);
+  loopSource = audioContext.createBufferSource();
+  loopSource.buffer = buffer;
+  loopSource.loop = true;
+  loopSource.connect(masterGain);
+  // Start at the current point within the second so sound follows clock time.
+  loopSource.start(0, (Date.now() % 1000) / 1000);
 }
 soundButton.addEventListener('click', async () => {
   if (soundEnabled) {
     soundEnabled = false;
+    stopTickLoop();
   } else {
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -118,6 +140,7 @@ soundButton.addEventListener('click', async () => {
       await audioContext.resume();
       if (audioContext.state !== 'running') throw new Error('Audio unavailable');
       soundEnabled = true;
+      startTickLoop();
 
     } catch {
       soundLabel.textContent = 'Sound unavailable';
@@ -133,7 +156,7 @@ function advanceClock() {
   if (second !== lastClockSecond) {
     lastClockSecond = second;
     tick();
-    if (soundEnabled && !document.hidden) playTick();
+
   }
   setTimeout(advanceClock, Math.max(1, 1000 - Date.now() % 1000));
 }
@@ -167,5 +190,7 @@ if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) 
   });
   document.addEventListener('fullscreenchange', syncFullscreen);
 }
+
+
 
 
