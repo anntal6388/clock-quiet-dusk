@@ -23,8 +23,10 @@
       <div class="time-info"><p id="digital-time">--:--</p><p id="date">&nbsp;</p></div>
       <div class="controls" aria-label="Clock settings">
         <div class="theme-control" role="group" aria-label="Color theme"><button type="button" data-theme="light" aria-pressed="true">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button></div>
+        <div class="palette" role="group" aria-label="Background colour"><button type="button" class="swatch" data-background="white" aria-label="White background" aria-pressed="true" title="White" style="--swatch:#ffffff"></button><button type="button" class="swatch" data-background="mist" aria-label="Mist background" aria-pressed="false" title="Mist" style="--swatch:#f8fafa"></button><button type="button" class="swatch" data-background="blue" aria-label="Blue background" aria-pressed="false" title="Blue" style="--swatch:#e9f3ff"></button><button type="button" class="swatch" data-background="yellow" aria-label="Yellow background" aria-pressed="false" title="Yellow" style="--swatch:#fffacd"></button><button type="button" class="swatch" data-background="charcoal" aria-label="Charcoal background" aria-pressed="false" title="Charcoal" style="--swatch:#2a3439"></button></div>
         <span class="control-divider" aria-hidden="true"></span>
         <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="sound-label">Ticking off</span></button>
+        <div class="sound-choice"><label for="tick-sound">Sound</label><select id="tick-sound" aria-label="Tick sound"><option value="classic">Classic</option><option value="mechanical">Mechanical</option><option value="spring">Spring</option></select></div>
         <div class="volume-control"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="50" aria-label="Ticking volume"><output id="volume-value" for="volume">50%</output></div>
       </div>
     </main>
@@ -34,6 +36,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
+
 
 
 
