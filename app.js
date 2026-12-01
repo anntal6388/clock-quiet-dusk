@@ -154,7 +154,7 @@ function startTickLoop() {
   const samples = buffer.getChannelData(0);
   const kind = document.documentElement.dataset.clock === 'santa' ? 'christmas' : soundChoice.value;
   let phase = 0;
-  for (let i = 0; i < Math.floor(rate * (kind === 'christmas' ? 0.18 : 0.04)); i++) {
+  for (let i = 0; i < Math.floor(rate * (kind === 'christmas' ? 0.55 : 0.04)); i++) {
     const t = i / rate;
     const start = kind === 'mechanical' ? 650 : kind === 'spring' ? 1600 : 1200;
     const end = kind === 'mechanical' ? 320 : kind === 'spring' ? 800 : 650;
@@ -165,7 +165,7 @@ function startTickLoop() {
     const attack = Math.min(t / 0.003, 1);
     const decay = Math.exp(-Math.max(0, t - 0.003) / 0.004);
     samples[i] = kind === 'christmas'
-      ? Math.min(t / 0.003, 1) * Math.exp(-t / 0.055) * (0.6 * Math.sin(2 * Math.PI * 1650 * t) + 0.25 * Math.sin(2 * Math.PI * 2480 * t) + 0.15 * Math.sin(2 * Math.PI * 3350 * t))
+      ? Math.min(t / 0.004, 1) * (0.55 * Math.exp(-t / 0.12) * Math.sin(2 * Math.PI * 1100 * t) + 0.28 * Math.exp(-t / 0.08) * Math.sin(2 * Math.PI * 2207 * t) + 0.17 * Math.exp(-t / 0.05) * Math.sin(2 * Math.PI * 3350 * t)) * Math.min(1, (0.55 - t) / 0.03)
       : wave * attack * decay;
   }
   if (!masterGain) { masterGain = audioContext.createGain(); masterGain.connect(audioContext.destination); }
