@@ -52,15 +52,15 @@ function tick() {
   document.querySelector('#date').textContent = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(now);
   clock.setAttribute('aria-label', `${title.textContent} analog clock. Local time: ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(now)}`);
 }
-function setClock(type, updateUrl=false) { if (!['standard','its-time','santa'].includes(type)) type='standard'; select.value=type; drawClock(type); tick(); if(updateUrl){const url=new URL(location.href);url.searchParams.set('clock',type);history.pushState({type},'',url);} }
+function setClock(type, updateUrl=false) { if (!['standard','its-time','santa'].includes(type)) type='standard'; const changed = document.documentElement.dataset.clock !== type; if (changed && soundEnabled) { soundEnabled = false; stopTickLoop(); soundButton.setAttribute('aria-pressed', 'false'); soundLabel.textContent = 'Ticking off'; santaSoundButton.setAttribute('aria-pressed', 'false'); santaSoundButton.textContent = 'Play Christmas tick'; } select.value=type; drawClock(type); applyBackground(); tick(); if(updateUrl){const url=new URL(location.href);url.searchParams.set('clock',type);history.pushState({type},'',url);} }
 select.addEventListener('change',()=>setClock(select.value,true));
 window.addEventListener('popstate',()=>setClock(new URLSearchParams(location.search).get('clock')));
-setClock(new URLSearchParams(location.search).get('clock'));
 
 
 // Sound starts only after a visitor chooses to turn it on.
 const soundButton = document.querySelector('#sound-toggle');
 const soundLabel = document.querySelector('#sound-label');
+const santaSoundButton = document.querySelector('#santa-sound');
 const volumeInput = document.querySelector('#volume');
 const volumeValue = document.querySelector('#volume-value');
 const themeButtons = document.querySelectorAll('[data-theme]');
@@ -82,9 +82,10 @@ function setTheme(theme) {
   savePreference('good-time-theme', theme);
 }
 function applyBackground() {
-  const dark = document.documentElement.dataset.theme === 'dark';
+  const santa = document.documentElement.dataset.clock === 'santa';
+  const dark = !santa && document.documentElement.dataset.theme === 'dark';
   document.documentElement.style.backgroundColor = backgrounds[selectedBackground][dark ? 1 : 0];
-  document.documentElement.dataset.appearance = (dark || selectedBackground === 'charcoal') ? 'dark' : 'light';
+  document.documentElement.dataset.appearance = (dark || (!santa && selectedBackground === 'charcoal')) ? 'dark' : 'light';
   swatches.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.background === selectedBackground)));
 }
 swatches.forEach(button => button.addEventListener('click', () => {
@@ -105,7 +106,7 @@ function updateVolume() { volumeValue.value = `${volumeInput.value}%`; volumeVal
 volumeInput.addEventListener('input', updateVolume);
 updateVolume();
 function volumeLevel() {
-  return Math.sqrt(Number(volumeInput.value) / 100) * (soundChoice.value === 'mechanical' ? 0.19 : 0.35);
+  return document.documentElement.dataset.clock === 'santa' ? 0.20 : Math.sqrt(Number(volumeInput.value) / 100) * (soundChoice.value === 'mechanical' ? 0.19 : 0.35);
 }
 function stopTickLoop() {
   if (loopSource) { loopSource.stop(); loopSource.disconnect(); loopSource = null; }
@@ -115,9 +116,9 @@ function startTickLoop() {
   const rate = audioContext.sampleRate;
   const buffer = audioContext.createBuffer(1, rate, rate);
   const samples = buffer.getChannelData(0);
-  const kind = soundChoice.value;
+  const kind = document.documentElement.dataset.clock === 'santa' ? 'christmas' : soundChoice.value;
   let phase = 0;
-  for (let i = 0; i < Math.floor(rate * 0.04); i++) {
+  for (let i = 0; i < Math.floor(rate * (kind === 'christmas' ? 0.18 : 0.04)); i++) {
     const t = i / rate;
     const start = kind === 'mechanical' ? 650 : kind === 'spring' ? 1600 : 1200;
     const end = kind === 'mechanical' ? 320 : kind === 'spring' ? 800 : 650;
@@ -127,7 +128,9 @@ function startTickLoop() {
     const wave = kind === 'mechanical' ? (cycle < 0.5 ? 1 : -1) : kind === 'spring' ? Math.sin(2 * Math.PI * cycle) : 2 * Math.abs(2 * cycle - 1) - 1;
     const attack = Math.min(t / 0.003, 1);
     const decay = Math.exp(-Math.max(0, t - 0.003) / 0.004);
-    samples[i] = wave * attack * decay;
+    samples[i] = kind === 'christmas'
+      ? Math.min(t / 0.003, 1) * Math.exp(-t / 0.055) * (0.6 * Math.sin(2 * Math.PI * 1650 * t) + 0.25 * Math.sin(2 * Math.PI * 2480 * t) + 0.15 * Math.sin(2 * Math.PI * 3350 * t))
+      : wave * attack * decay;
   }
   if (!masterGain) { masterGain = audioContext.createGain(); masterGain.connect(audioContext.destination); }
   masterGain.gain.setValueAtTime(volumeLevel(), audioContext.currentTime);
@@ -160,6 +163,28 @@ soundButton.addEventListener('click', async () => {
   soundButton.setAttribute('aria-pressed', String(soundEnabled));
   soundLabel.textContent = soundEnabled ? 'Ticking on' : 'Ticking off';
 });
+santaSoundButton.addEventListener('click', async () => {
+  if (soundEnabled) {
+    soundEnabled = false;
+    stopTickLoop();
+  } else {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error('Audio unavailable');
+      audioContext ||= new AudioContextClass();
+      await audioContext.resume();
+      if (audioContext.state !== 'running') throw new Error('Audio unavailable');
+      soundEnabled = true;
+      startTickLoop();
+    } catch {
+      santaSoundButton.textContent = 'Sound unavailable';
+      return;
+    }
+  }
+  santaSoundButton.setAttribute('aria-pressed', String(soundEnabled));
+  santaSoundButton.textContent = soundEnabled ? 'Mute Christmas tick' : 'Play Christmas tick';
+});
+setClock(new URLSearchParams(location.search).get('clock'));
 // A single scheduler updates the hand and plays its tick on each second boundary.
 function advanceClock() {
   const second = Math.floor(Date.now() / 1000);
