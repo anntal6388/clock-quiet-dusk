@@ -3,6 +3,18 @@ const select = document.querySelector('#clock-select');
 const clock = document.querySelector('#clock');
 const markers = document.querySelector('#markers');
 const title = document.querySelector('#clock-title');
+const snowfall = document.querySelector('.tree-snowfall');
+for (let i = 0; i < 22; i++) {
+  const tree = document.createElement('span');
+  tree.className = 'falling-tree';
+  tree.textContent = '🎄';
+  tree.style.setProperty('--x', `${(i * 37 + 5) % 100}%`);
+  tree.style.setProperty('--duration', `${15 + (i * 7) % 15}s`);
+  tree.style.setProperty('--delay', `${-((i * 11) % 28)}s`);
+  tree.style.setProperty('--size', `${11 + (i * 5) % 12}px`);
+  tree.style.setProperty('--drift', `${(i % 2 ? 1 : -1) * (18 + (i * 13) % 35)}px`);
+  snowfall.append(tree);
+}
 function svgElement(name, attrs) { const element = document.createElementNS(ns, name); for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value); return element; }
 function drawClock(type) {
   const playful = type === 'its-time';
