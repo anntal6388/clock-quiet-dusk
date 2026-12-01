@@ -54,6 +54,10 @@ const soundLabel = document.querySelector('#sound-label');
 const volumeInput = document.querySelector('#volume');
 const volumeValue = document.querySelector('#volume-value');
 const themeButtons = document.querySelectorAll('[data-theme]');
+const swatches = document.querySelectorAll('[data-background]');
+const soundChoice = document.querySelector('#tick-sound');
+const backgrounds = { white: ['#ffffff', '#1d211f'], mist: ['#f8fafa', '#283134'], blue: ['#e9f3ff', '#26384b'], yellow: ['#fffacd', '#3c3824'], charcoal: ['#2a3439', '#2a3439'] };
+let selectedBackground = 'white';
 let audioContext;
 let soundEnabled = false;
 let lastClockSecond = Math.floor(Date.now() / 1000);
@@ -61,10 +65,27 @@ function readPreference(key) { try { return localStorage.getItem(key); } catch {
 function savePreference(key, value) { try { localStorage.setItem(key, value); } catch { /* The controls still work without storage. */ } }
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  applyBackground();
   themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === theme)));
   savePreference('good-time-theme', theme);
 }
+function applyBackground() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.style.backgroundColor = backgrounds[selectedBackground][dark ? 1 : 0];
+  document.documentElement.dataset.appearance = (dark || selectedBackground === 'charcoal') ? 'dark' : 'light';
+  swatches.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.background === selectedBackground)));
+}
+swatches.forEach(button => button.addEventListener('click', () => {
+  selectedBackground = button.dataset.background;
+  savePreference('good-time-background', selectedBackground);
+  applyBackground();
+}));
+const savedBackground = readPreference('good-time-background');
+if (Object.hasOwn(backgrounds, savedBackground)) selectedBackground = savedBackground;
 themeButtons.forEach(button => button.addEventListener('click', () => setTheme(button.dataset.theme)));
+const savedSound = readPreference('good-time-sound');
+if (['classic', 'mechanical', 'spring'].includes(savedSound)) soundChoice.value = savedSound;
+soundChoice.addEventListener('change', () => savePreference('good-time-sound', soundChoice.value));
 setTheme(readPreference('good-time-theme') === 'dark' ? 'dark' : 'light');
 const savedVolume = readPreference('good-time-volume');
 if (savedVolume !== null && Number.isFinite(Number(savedVolume))) volumeInput.value = savedVolume;
@@ -76,11 +97,12 @@ function playTick() {
   const now = audioContext.currentTime;
   const oscillator = audioContext.createOscillator();
   const gain = audioContext.createGain();
-  oscillator.type = 'triangle';
-  oscillator.frequency.setValueAtTime(1200, now);
-  oscillator.frequency.exponentialRampToValueAtTime(650, now + 0.025);
+  const sound = soundChoice.value;
+  oscillator.type = sound === 'mechanical' ? 'square' : sound === 'spring' ? 'sine' : 'triangle';
+  oscillator.frequency.setValueAtTime(sound === 'mechanical' ? 650 : sound === 'spring' ? 1600 : 1200, now);
+  oscillator.frequency.exponentialRampToValueAtTime(sound === 'mechanical' ? 320 : sound === 'spring' ? 800 : 650, now + 0.025);
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(Math.sqrt(Number(volumeInput.value) / 100) * 0.35, now + 0.003);
+  gain.gain.linearRampToValueAtTime(Math.sqrt(Number(volumeInput.value) / 100) * (sound === 'mechanical' ? 0.19 : 0.35), now + 0.003);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
   oscillator.connect(gain); gain.connect(audioContext.destination);
   oscillator.start(now); oscillator.stop(now + 0.04);
@@ -145,4 +167,5 @@ if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) 
   });
   document.addEventListener('fullscreenchange', syncFullscreen);
 }
+
 
