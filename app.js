@@ -62,14 +62,28 @@ function tick() {
   for (const [id, angle] of [['hour-hand',hours*30],['minute-hand',minutes*6],['second-hand',seconds*6]]) document.getElementById(id).setAttribute('transform',`rotate(${angle} 250 250)`);
   document.querySelector('#digital-time').textContent = [now.getHours(), now.getMinutes(), now.getSeconds()].map(value => String(value).padStart(2, '0')).join(':');
   document.querySelector('#date').textContent = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(now);
-  const countdown = document.querySelector('#countdown-value');
+  const countdown = document.querySelector('#countdown-cards');
+  const greeting = document.querySelector('#countdown-greeting');
   if (now.getMonth() === 11 && now.getDate() === 25) {
-    countdown.textContent = 'Merry Christmas!';
+    countdown.hidden = true;
+    greeting.hidden = false;
   } else {
+    countdown.hidden = false;
+    greeting.hidden = true;
     const year = now.getFullYear() + (now.getMonth() === 11 && now.getDate() > 25 ? 1 : 0);
     const remaining = Math.max(0, Math.floor((new Date(year, 11, 25) - now) / 1000));
     const days = Math.floor(remaining / 86400), hours = Math.floor(remaining % 86400 / 3600), minutes = Math.floor(remaining % 3600 / 60), secs = remaining % 60;
-    countdown.textContent = `${days}d  ${String(hours).padStart(2, '0')}h  ${String(minutes).padStart(2, '0')}m  ${String(secs).padStart(2, '0')}s`;
+    countdown.setAttribute('aria-label', `${days} days, ${hours} hours, ${minutes} minutes, ${secs} seconds until Christmas Day`);
+    for (const [unit, value] of Object.entries({ days, hours, minutes, seconds: secs })) {
+      const card = countdown.querySelector(`[data-countdown="${unit}"]`);
+      const next = String(value).padStart(2, '0');
+      if (card.textContent !== next) {
+        card.textContent = next;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && card.animate) {
+          card.animate([{ transform: 'perspective(300px) rotateX(-20deg)', filter: 'brightness(.88)' }, { transform: 'perspective(300px) rotateX(0)', filter: 'brightness(1)' }], { duration: 280, easing: 'ease-out' });
+        }
+      }
+    }
   }
   clock.setAttribute('aria-label', `${title.textContent} analog clock. Local time: ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(now)}`);
 }
