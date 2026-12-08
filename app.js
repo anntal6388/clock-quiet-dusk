@@ -88,7 +88,7 @@ function tick() {
   }
   clock.setAttribute('aria-label', `${title.textContent} analog clock. Local time: ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(now)}`);
 }
-function setClock(type, updateUrl=false) { if (!['standard','its-time','santa'].includes(type)) type='standard'; const changed = document.documentElement.dataset.clock !== type; if (changed && soundEnabled) { soundEnabled = false; stopTickLoop(); soundButton.setAttribute('aria-pressed', 'false'); soundLabel.textContent = 'Ticking off'; santaSoundButton.setAttribute('aria-pressed', 'false'); santaSoundButton.textContent = 'Play Christmas tick'; } select.value=type; drawClock(type); applyBackground(); tick(); if(updateUrl){const url=new URL(location.href);url.searchParams.set('clock',type);history.pushState({type},'',url);} }
+function setClock(type, updateUrl=false) { if (!['standard','its-time'].includes(type)) type='standard'; const changed = document.documentElement.dataset.clock !== type; if (changed && soundEnabled) { soundEnabled = false; stopTickLoop(); soundButton.setAttribute('aria-pressed', 'false'); soundLabel.textContent = 'Ticking off'; santaSoundButton.setAttribute('aria-pressed', 'false'); santaSoundButton.textContent = 'Play Christmas tick'; } select.value=type; drawClock(type); applyBackground(); tick(); if(updateUrl){const url=new URL(location.href);url.searchParams.set('clock',type);history.pushState({type},'',url);} }
 select.addEventListener('change',()=>setClock(select.value,true));
 window.addEventListener('popstate',()=>setClock(new URLSearchParams(location.search).get('clock')));
 
