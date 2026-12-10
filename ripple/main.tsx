@@ -7,7 +7,7 @@ if (host) {
   const root = createRoot(host);
   let shown = false;
   const sync = () => {
-    const next = document.documentElement.dataset.clock === 'standard' && document.documentElement.dataset.background === 'photo';
+    const next = document.documentElement.dataset.background === 'photo';
     if (next === shown) return;
     shown = next;
     root.render(next ? <PhotoRipple src="ripple/quiet-sweep-background.jpg" /> : null);

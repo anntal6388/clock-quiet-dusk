@@ -1,4 +1,6 @@
 const ns = 'http://www.w3.org/2000/svg';
+// Cancel the browser's text-selection gesture without cancelling pointer or click events.
+document.addEventListener('selectstart', event => event.preventDefault(), true);
 const select = document.querySelector('#clock-select');
 const clock = document.querySelector('#clock');
 const markers = document.querySelector('#markers');
@@ -118,7 +120,7 @@ function setTheme(theme) {
   savePreference('good-time-theme', theme);
 }
 function applyBackground() {
-  const effective = selectedBackground === 'photo' && document.documentElement.dataset.clock !== 'standard' ? 'white' : selectedBackground;
+  const effective = selectedBackground;
   document.documentElement.dataset.background = effective;
   const santa = document.documentElement.dataset.clock === 'santa';
   const dark = !santa && document.documentElement.dataset.theme === 'dark';
