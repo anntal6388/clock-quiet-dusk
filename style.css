@@ -82,3 +82,18 @@ html[data-clock="santa"] .palette{display:none}
 button,.instagram-link,.select-box select,.sound-choice select{transition:transform 160ms ease,box-shadow 160ms ease,background-color 160ms ease}
 button:active,.instagram-link:active,.select-box select:active,.sound-choice select:active{transform:scale(.96);box-shadow:inset 0 2px 5px rgba(40,48,42,.18)}
 @media(prefers-reduced-motion:reduce){button,.instagram-link,.select-box select,.sound-choice select{transition:none}button:active,.instagram-link:active,.select-box select:active,.sound-choice select:active{transform:none}}
+
+/* The photograph belongs to Quiet Sweep; the tint follows the chosen palette. */
+.ripple-background{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:center/cover no-repeat url('ripple/quiet-sweep-background.jpg')}
+html[data-clock="standard"][data-background="photo"] .ripple-background{display:block}
+.ripple-background::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.18)}
+html[data-clock="standard"][data-background="mist"] .ripple-background::after{background:rgba(248,250,250,.32)}
+html[data-clock="standard"][data-background="blue"] .ripple-background::after{background:rgba(184,214,255,.3)}
+html[data-clock="standard"][data-background="yellow"] .ripple-background::after{background:rgba(255,245,170,.3)}
+html[data-clock="standard"][data-background="charcoal"] .ripple-background::after{background:rgba(42,52,57,.63)}
+html[data-clock="standard"][data-theme="dark"] .ripple-background::after{background:rgba(15,23,28,.67)}
+html[data-clock="standard"][data-theme="dark"][data-background="charcoal"] .ripple-background::after{background:rgba(10,15,18,.8)}
+html[data-clock="standard"] .intro,html[data-clock="standard"] .time-info{text-shadow:0 1px 8px rgba(255,255,255,.75)}
+html[data-clock="standard"][data-theme="dark"] .intro,html[data-clock="standard"][data-theme="dark"] .time-info{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+
+.photo-swatch{--swatch: url("ripple/quiet-sweep-background.jpg") center/cover}.swatch.photo-swatch{background: url("ripple/quiet-sweep-background.jpg") center/cover}html:not([data-clock="standard"]) .photo-swatch{display:none}

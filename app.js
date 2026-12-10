@@ -118,11 +118,13 @@ function setTheme(theme) {
   savePreference('good-time-theme', theme);
 }
 function applyBackground() {
+  const effective = selectedBackground === 'photo' && document.documentElement.dataset.clock !== 'standard' ? 'white' : selectedBackground;
+  document.documentElement.dataset.background = effective;
   const santa = document.documentElement.dataset.clock === 'santa';
   const dark = !santa && document.documentElement.dataset.theme === 'dark';
-  document.documentElement.style.backgroundColor = backgrounds[selectedBackground][dark ? 1 : 0];
+  document.documentElement.style.backgroundColor = (backgrounds[effective] || backgrounds.white)[dark ? 1 : 0];
   document.documentElement.dataset.appearance = (dark || (!santa && selectedBackground === 'charcoal')) ? 'dark' : 'light';
-  swatches.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.background === selectedBackground)));
+  swatches.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.background === effective)));
 }
 swatches.forEach(button => button.addEventListener('click', () => {
   selectedBackground = button.dataset.background;
@@ -130,7 +132,7 @@ swatches.forEach(button => button.addEventListener('click', () => {
   applyBackground();
 }));
 const savedBackground = readPreference('good-time-background');
-if (Object.hasOwn(backgrounds, savedBackground)) selectedBackground = savedBackground;
+if (savedBackground === 'photo' || Object.hasOwn(backgrounds, savedBackground)) selectedBackground = savedBackground;
 themeButtons.forEach(button => button.addEventListener('click', () => setTheme(button.dataset.theme)));
 const savedSound = readPreference('good-time-sound');
 if (['classic', 'mechanical', 'spring'].includes(savedSound)) soundChoice.value = savedSound;
