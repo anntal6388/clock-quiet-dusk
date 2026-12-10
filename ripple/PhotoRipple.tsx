@@ -17,6 +17,8 @@ export function PhotoRipple({ src, className }: PhotoRippleProps) {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false, loaded = false, disposed = false;
     let sample = 1;
+    let columnIndex = new Int32Array(0), columnWeight = new Float32Array(0);
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     let width = 0, height = 0, cols = 0, rows = 0;
     let current = new Float32Array(0), previous = new Float32Array(0);
     let gx = new Float32Array(0), gy = new Float32Array(0);
@@ -41,11 +43,17 @@ export function PhotoRipple({ src, className }: PhotoRippleProps) {
     }
     function resize() {
       const rect = canvas!.getBoundingClientRect();
-      sample = Math.min(1, Math.sqrt((window.matchMedia("(pointer: coarse)").matches ? 65000 : 135000) / Math.max(1, rect.width * rect.height)));
+      sample = Math.min(1, Math.sqrt((coarsePointer ? 44000 : 135000) / Math.max(1, rect.width * rect.height)));
       const w = Math.max(1, Math.round(rect.width*sample)), h = Math.max(1, Math.round(rect.height*sample));
       if (w === width && h === height) return;
       width = canvas!.width = w; height = canvas!.height = h;
       cols = Math.ceil(rect.width / 4) + 2; rows = Math.ceil(rect.height / 4) + 2;
+      columnIndex = new Int32Array(width); columnWeight = new Float32Array(width);
+      for (let x = 0; x < width; x++) {
+        const cell = x / (4 * sample) + 1;
+        columnIndex[x] = Math.floor(cell);
+        columnWeight[x] = cell - columnIndex[x];
+      }
       current = new Float32Array(cols * rows); previous = new Float32Array(cols * rows);
       gx = new Float32Array(cols * rows); gy = new Float32Array(cols * rows);
       active = false; lastFrame = accumulated = 0;
@@ -82,15 +90,23 @@ export function PhotoRipple({ src, className }: PhotoRippleProps) {
         const i=y*cols+x; gx[i]=(current[i+1]-current[i-1])*0.5; gy[i]=(current[i+cols]-current[i-cols])*0.5;
       }
       const srcData=source.data, dst=output.data;
-      for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
-        const fx=x/sample/4+1, fy=y/sample/4+1, ix=Math.floor(fx), iy=Math.floor(fy), tx=fx-ix, ty=fy-iy;
-        const i=iy*cols+ix, a=(1-tx)*(1-ty), b=tx*(1-ty), c=(1-tx)*ty, d=tx*ty;
-        const dx=gx[i]*a+gx[i+1]*b+gx[i+cols]*c+gx[i+cols+1]*d;
-        const dy=gy[i]*a+gy[i+1]*b+gy[i+cols]*c+gy[i+cols+1]*d;
+      for (let y = 0; y < height; y++) {
+        const cellY = y / (4 * sample) + 1;
+        const row = Math.floor(cellY);
+        const ty = cellY - row;
+        const offset = row * cols;
+        for (let x = 0; x < width; x++) {
+        const i = offset + columnIndex[x], tx = columnWeight[x];
+        const topX = gx[i] + tx * (gx[i+1] - gx[i]);
+        const topY = gy[i] + tx * (gy[i+1] - gy[i]);
+        const below = i + cols;
+        const dx = topX + ty * (gx[below] + tx * (gx[below+1] - gx[below]) - topX);
+        const dy = topY + ty * (gy[below] + tx * (gy[below+1] - gy[below]) - topY);
         const sx=Math.max(0,Math.min(width-1,Math.round(x+dx*5*sample)));
         const sy=Math.max(0,Math.min(height-1,Math.round(y+dy*5*sample)));
         const si=(sy*width+sx)*4, di=(y*width+x)*4, shade=(dx+dy)*38;
-        dst[di]=srcData[si]+shade; dst[di+1]=srcData[si+1]+shade; dst[di+2]=srcData[si+2]+shade; dst[di+3]=srcData[si+3];
+        dst[di]=srcData[si]+shade; dst[di+1]=srcData[si+1]+shade; dst[di+2]=srcData[si+2]+shade; 
+        }
       }
       context.putImageData(output,0,0);
     }
@@ -123,13 +139,13 @@ export function PhotoRipple({ src, className }: PhotoRippleProps) {
     // Listen above the decorative layer so the clock can remain on top of it.
     const onDown = (e: PointerEvent) => {
       if (e.target instanceof Element && e.target.closest('button, select, input, a, label')) return;
-      pointer=coordinates(e); impulse(pointer.x,pointer.y,5,24);
+      pointer=coordinates(e); impulse(pointer.x,pointer.y,coarsePointer ? 6.5 : 5,coarsePointer ? 28 : 24);
     };
     const onMove = (e: PointerEvent) => {
       if (!pointer) return;
       const next=coordinates(e), distance=Math.hypot(next.x-pointer.x,next.y-pointer.y), count=Math.floor(distance/9);
       if (!count) return;
-      for (let n=1;n<=count;n++) { const t=Math.min(1,n*9/distance); impulse(pointer.x+(next.x-pointer.x)*t,pointer.y+(next.y-pointer.y)*t,1.3,15); }
+      for (let n=1;n<=count;n++) { const t=Math.min(1,n*9/distance); impulse(pointer.x+(next.x-pointer.x)*t,pointer.y+(next.y-pointer.y)*t,coarsePointer ? 1.8 : 1.3,coarsePointer ? 18 : 15); }
       const t=count*9/distance; pointer={x:pointer.x+(next.x-pointer.x)*t,y:pointer.y+(next.y-pointer.y)*t};
     };
     const onUp = () => { pointer=null; };

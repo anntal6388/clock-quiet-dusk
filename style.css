@@ -97,3 +97,9 @@ html[data-clock="standard"] .intro,html[data-clock="standard"] .time-info{text-s
 html[data-clock="standard"][data-theme="dark"] .intro,html[data-clock="standard"][data-theme="dark"] .time-info{text-shadow:0 1px 8px rgba(0,0,0,.6)}
 
 .photo-swatch{--swatch: url("ripple/quiet-sweep-background.jpg") center/cover}.swatch.photo-swatch{background: url("ripple/quiet-sweep-background.jpg") center/cover}html:not([data-clock="standard"]) .photo-swatch{display:none}
+html[data-clock="standard"][data-background="photo"] main{touch-action:pan-y pinch-zoom}html[data-clock="standard"][data-background="photo"]{overscroll-behavior-x:contain}
+/* Keep dragging across the analog dial from selecting its hour labels. */
+.clock, .clock svg text {
+  -webkit-user-select: none;
+  user-select: none;
+}
